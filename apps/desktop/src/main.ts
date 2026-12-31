@@ -475,16 +475,7 @@ export class Main {
           this.logService.error("Error while starting the native messaging server:", err);
         }
 
-        app.removeAsDefaultProtocolClient("bitwarden");
-        if (process.env.NODE_ENV === "development" && process.platform === "win32") {
-          // Fix development build on Windows requiring a different protocol client
-          app.setAsDefaultProtocolClient("bitwarden", process.execPath, [
-            process.argv[1],
-            path.resolve(process.argv[2]),
-          ]);
-        } else {
-          app.setAsDefaultProtocolClient("bitwarden");
-        }
+        // Keep the registered bitwarden:// client unchanged in this fork.
 
         // Process protocol for macOS
         app.on("open-url", (event, url) => {

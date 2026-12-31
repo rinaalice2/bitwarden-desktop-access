@@ -13,7 +13,7 @@ if [ -n "$FLATPAK_ID" ]; then
 else
   # might be behind symlink
   RAW_PATH=$(readlink -f "$0")
-  APP_PATH=$(dirname $RAW_PATH)
+  APP_PATH=$(dirname "$RAW_PATH")
 
   if [ -n "$SNAP" ]; then
     # force use of base image libdbus in snap
