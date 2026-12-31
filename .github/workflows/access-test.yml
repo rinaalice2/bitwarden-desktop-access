@@ -57,6 +57,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y xvfb gnome-keyring libsecret-tools dbus-x11
           # Install the bundled Chromium sandbox helper on this temporary runner.
+          node -p "require('electron')"
           sudo chown root:root node_modules/electron/dist/chrome-sandbox
           sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
           xvfb-run -a dbus-run-session -- bash -ec '
