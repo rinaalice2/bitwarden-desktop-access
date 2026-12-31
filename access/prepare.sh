@@ -16,7 +16,11 @@ if [[ $MODE == prepare ]]; then
     PATCH_SHA=$(git ls-remote --exit-code "$repo" refs/heads/access-patches | cut -f1)
 fi
 [[ $TAG =~ ^desktop-v[0-9]{4}\.[0-9]{1,2}\.[0-9]+$ && $PATCH_SHA =~ ^[a-f0-9]{40}$ ]] || fail "Bad ref"
-branch="access-builds/$TAG/${PATCH_SHA:0:12}-${GITHUB_SHA:0:12}"
+# Documentation changes must not cause duplicate scheduled releases.
+if [[ -z ${PIPELINE_ID:-} ]]; then
+    PIPELINE_ID=$(git rev-parse HEAD:access HEAD:.github/workflows/desktop-access.yml | sha256sum | cut -c1-12)
+fi
+branch="access-builds/$TAG/${PATCH_SHA:0:12}-$PIPELINE_ID"
 if [[ $MODE == prepare && $GITHUB_EVENT_NAME == schedule ]]; then
     releases=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100")
     if jq -e --arg marker "<!-- built $branch -->" '
@@ -66,6 +70,7 @@ if [[ $MODE == record ]]; then
         git fetch --quiet --no-tags origin "$recorded"
         [[ $(git rev-parse "$recorded^{tree}") == "$tree" ]] || fail "Recorded branch mismatch"
     fi
+    echo "branch=$branch" >> "$GITHUB_OUTPUT"
     echo "source=$recorded" >> "$GITHUB_OUTPUT"
     echo "[Rebased source ($TAG)](https://github.com/$GITHUB_REPOSITORY/tree/$branch)" >> "$GITHUB_STEP_SUMMARY"
 else

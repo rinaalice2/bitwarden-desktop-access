@@ -12,10 +12,11 @@ file "$app" "$deb" "$win"
 file "$app" | grep -q 'ELF 64-bit'
 file "$win" | grep -q 'PE32'
 [[ $(dpkg-deb -f "$deb" Architecture) == amd64 ]]
-[[ $(dpkg-deb -f "$deb" Version) == "${TAG#desktop-v}" ]]
+version=$(dpkg-deb -f "$deb" Version)
+[[ ${version%%-*} == "${TAG#desktop-v}" ]]
 sha256sum "$app" "$deb" "$win" | tee SHA256SUMS
 repo="https://github.com/$GITHUB_REPOSITORY"
-branch="access-builds/$TAG/${PATCH_SHA:0:12}-${GITHUB_SHA:0:12}"
+branch="$SOURCE_BRANCH"
 release="access-${TAG#desktop-v}-$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT"
 cat > ../notes.md <<EOF
 Cloudflare Access 対応の非公式ビルドです。Windows x64 はセットアップ EXE、Linux x64 は AppImage または Debian パッケージです。

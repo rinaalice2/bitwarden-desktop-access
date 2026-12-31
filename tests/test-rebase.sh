@@ -9,6 +9,7 @@ unset GH_TOKEN GITHUB_TOKEN
 cd "$temp"
 export GITHUB_REPOSITORY=fixture/fork GITHUB_EVENT_NAME=schedule
 export GITHUB_SHA=1111111111111111111111111111111111111111
+export PIPELINE_ID=${GITHUB_SHA:0:12}
 export GITHUB_STEP_SUMMARY=$temp/summary GITHUB_OUTPUT=$temp/output
 git config --global user.email test@example.org
 git config --global user.name fixture
