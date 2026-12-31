@@ -1,4 +1,4 @@
-import { contextBridge } from "electron";
+import { contextBridge, ipcRenderer } from "electron";
 
 import { ipc } from "./preload.base";
 
@@ -16,3 +16,9 @@ import { ipc } from "./preload.base";
 export { ipc };
 
 contextBridge.exposeInMainWorld("ipc", ipc);
+
+// Write-only token settings. Never expose stored credentials to a renderer.
+contextBridge.exposeInMainWorld("vaultAccess", {
+  configure: (server: string, action: string, id?: string, secret?: string) =>
+    ipcRenderer.invoke("vault-access:settings", server, action, id, secret),
+});

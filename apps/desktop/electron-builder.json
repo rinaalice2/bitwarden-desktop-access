@@ -1,10 +1,10 @@
 {
   "$schema": "https://raw.githubusercontent.com/electron-userland/electron-builder/master/packages/app-builder-lib/scheme.json",
   "extraMetadata": {
-    "name": "bitwarden"
+    "name": "vault-access"
   },
-  "productName": "Bitwarden",
-  "appId": "com.bitwarden.desktop",
+  "productName": "Vault Access",
+  "appId": "io.github.rinaalice2.vaultaccess",
   "buildDependenciesFromSource": true,
   "copyright": "Copyright © 2015-2026 Bitwarden Inc.",
   "directories": {
@@ -25,10 +25,7 @@
   ],
   "electronVersion": "45.4.1",
   "generateUpdatesFilesForAllChannels": true,
-  "publish": {
-    "provider": "generic",
-    "url": "https://artifacts.bitwarden.com/desktop"
-  },
+  "publish": null,
   "mac": {
     "electronUpdaterCompatibility": ">=0.0.1",
     "category": "public.app-category.productivity",
@@ -90,16 +87,20 @@
       "Contents/PlugIns/autofill-extension.appex",
       "Frameworks/Electron Framework.framework/(Electron Framework|Libraries|Resources|Versions/Current)/.*"
     ],
-    "target": ["dmg", "zip"]
+    "target": [
+      "dmg",
+      "zip"
+    ]
   },
   "win": {
     "electronUpdaterCompatibility": ">=0.0.1",
-    "target": ["portable", "nsis-web", "appx"],
-    "signExts": [".dll", ".node"],
-    "signtoolOptions": {
-      "sign": "./sign.js",
-      "publisherName": "Bitwarden Inc."
-    },
+    "target": [
+      "nsis"
+    ],
+    "signExts": [
+      ".dll",
+      ".node"
+    ],
     "extraFiles": [
       {
         "from": "desktop_native/dist/desktop_proxy.win32-${arch}.exe",
@@ -142,14 +143,18 @@
         "to": "libprocess_isolation.so"
       }
     ],
-    "target": ["deb", "rpm", "AppImage", "snap"],
+    "target": [
+      "AppImage",
+      "deb"
+    ],
     "desktop": {
       "entry": {
-        "Name": "Bitwarden",
+        "Name": "Vault Access",
         "Type": "Application",
         "GenericName": "Password Manager"
       }
-    }
+    },
+    "executableName": "vault-access"
   },
   "dmg": {
     "icon": "dmg.icns",
@@ -275,14 +280,22 @@
   },
   "deb": {
     "artifactName": "${productName}-${version}-${arch}.${ext}",
-    "depends": ["libnotify4", "libxtst6", "libnss3", "libxss1"]
+    "depends": [
+      "libnotify4",
+      "libxtst6",
+      "libnss3",
+      "libxss1"
+    ]
   },
   "appImage": {
     "artifactName": "${productName}-${version}-${arch}.${ext}"
   },
   "rpm": {
     "artifactName": "${productName}-${version}-${arch}.${ext}",
-    "fpm": ["--rpm-rpmbuild-define", "_build_id_links none"]
+    "fpm": [
+      "--rpm-rpmbuild-define",
+      "_build_id_links none"
+    ]
   },
   "snap": {
     "summary": "Bitwarden is a secure and free password manager for all of your devices.",
@@ -314,13 +327,15 @@
       "u2f-devices",
       "hardware-observe"
     ],
-    "stagePackages": ["default"],
+    "stagePackages": [
+      "default"
+    ],
     "allowNativeWayland": true
   },
-  "protocols": [
-    {
-      "name": "Bitwarden",
-      "schemes": ["bitwarden"]
-    }
-  ]
+  "protocols": [],
+  "nsis": {
+    "artifactName": "VaultAccess-Setup-${version}-x64.exe",
+    "oneClick": false,
+    "allowToChangeInstallationDirectory": true
+  }
 }

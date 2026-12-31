@@ -50,6 +50,7 @@ if (
   }
 
   // eslint-disable-next-line
+  process.env.ELECTRON_NO_UPDATER = "1";
   const Main = require("./main").Main;
 
   const main = new Main();

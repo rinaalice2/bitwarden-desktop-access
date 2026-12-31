@@ -1,5 +1,6 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
+import { installAccess } from "./access.main";
 import * as fs from "fs";
 import { once } from "node:events";
 import { pathToFileURL } from "node:url";
@@ -274,6 +275,10 @@ export class WindowMain {
         this.startup = app.whenReady().then(async () => {
           this.session = session.fromPartition("persist:bitwarden");
           this.setupAppProtocol();
+          installAccess(this.session, (sender) =>
+            !!this.win && !this.win.isDestroyed() && this.win.webContents === sender &&
+            this.isLocalBundleUrl(sender.getURL()),
+          );
 
           if (!isDev()) {
             // This currently breaks the file portal for snap https://github.com/flatpak/xdg-desktop-portal/issues/785

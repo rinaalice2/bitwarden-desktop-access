@@ -14,6 +14,36 @@
       <bit-hint>{{ "selfHostedBaseUrlHint" | i18n }}</bit-hint>
     </bit-form-field>
 
+    @if (gateway) {
+      <fieldset class="tw-mb-4">
+        <legend class="tw-font-semibold">Cloudflare Access {{ japanese ? "（任意）" : "(optional)" }}</legend>
+        <p bitTypography="body2" class="tw-text-muted">
+          {{ japanese ? "上の HTTPS サーバーだけに送信します。URL を変更すると入力は消えます。" :
+            "Only sent to the HTTPS server above. Changing the URL clears these inputs." }}
+        </p>
+        @if (savedAccess) {
+          <p bitTypography="body2">{{ japanese ? "設定済み。両方空欄なら維持します。" : "Configured. Leave both blank to keep." }}</p>
+          <button bitLink linkType="primary" type="button" (click)="removeAccess = !removeAccess">
+            {{ removeAccess ? (japanese ? "削除を取り消す" : "Undo removal") :
+              (japanese ? "保存時に削除" : "Remove on save") }}
+          </button>
+        }
+        @if (!removeAccess) {
+          <bit-form-field>
+            <bit-label>CF-Access-Client-Id</bit-label>
+            <input bitInput type="password" autocomplete="new-password" [formControl]="accessId" />
+          </bit-form-field>
+          <bit-form-field>
+            <bit-label>CF-Access-Client-Secret</bit-label>
+            <input bitInput type="password" autocomplete="new-password" [formControl]="accessSecret" />
+          </bit-form-field>
+        }
+        @if (gatewayError) {
+          <p role="alert" class="tw-text-danger">{{ gatewayError }}</p>
+        }
+      </fieldset>
+    }
+
     <button bitLink linkType="primary" type="button" (click)="showCustomEnv = !showCustomEnv">
       <bit-icon
         [name]="showCustomEnv ? 'bwi-angle-down' : 'bwi-angle-right'"

@@ -159,6 +159,55 @@ export class SelfHostedEnvConfigDialogComponent implements OnInit, OnDestroy {
     return this.formGroup.get("sendUrl") as FormControl;
   }
 
+  protected readonly gateway = (globalThis as typeof globalThis & {
+    vaultAccess?: {
+      configure: (server: string, action: string, id?: string, secret?: string) => Promise<string>;
+    };
+  }).vaultAccess;
+  protected readonly japanese = globalThis.navigator?.language?.startsWith("ja");
+  protected readonly accessId = new FormControl("", { nonNullable: true });
+  protected readonly accessSecret = new FormControl("", { nonNullable: true });
+  protected savedAccess = false;
+  protected removeAccess = false;
+  protected gatewayError = "";
+
+  private resetAccess() {
+    this.accessId.reset();
+    this.accessSecret.reset();
+    this.gatewayError = "";
+    this.removeAccess = false;
+    this.savedAccess = false;
+    const server = this.baseUrl.value;
+    if (this.gateway && server) {
+      void this.gateway.configure(server, "status").then((status) => {
+        if (this.baseUrl.value === server) {
+          this.savedAccess = status === "saved";
+        }
+      }).catch(() => { this.savedAccess = false; });
+    }
+  }
+
+  private async saveAccess(): Promise<boolean> {
+    const id = this.accessId.value;
+    const secret = this.accessSecret.value;
+    if (!this.gateway || (!this.removeAccess && !id && !secret)) {
+      return true;
+    }
+    const action = this.removeAccess ? "remove" : "save";
+    const result = await this.gateway.configure(this.baseUrl.value, action, id, secret)
+      .catch(() => "storage");
+    if (result === (action === "save" ? "saved" : "empty")) {
+      this.resetAccess();
+      return true;
+    }
+    this.gatewayError = result === "invalid"
+      ? (this.japanese ? "パスなしの HTTPS サーバー URL とトークンの両方の値を確認してください。" :
+        "Enter a dedicated HTTPS URL without a path and both token values.")
+      : (this.japanese ? "保存できません。OS の鍵保管庫を確認してください。" :
+        "Cannot save. Check your OS keyring.");
+    return false;
+  }
+
   showCustomEnv = false;
   showErrorSummary = false;
 
@@ -171,6 +220,9 @@ export class SelfHostedEnvConfigDialogComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
+    if (this.gateway) {
+      this.baseUrl.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => this.resetAccess());
+    }
     // Populate the form with the current self-hosted environment settings.
     // Use the global environment because the user-scoped environment is not set until authentication is complete.
     this.environmentService.globalEnvironment$
@@ -206,6 +258,9 @@ export class SelfHostedEnvConfigDialogComponent implements OnInit, OnDestroy {
       return;
     }
 
+    if (!(await this.saveAccess())) {
+      return;
+    }
     await this.environmentService.setEnvironment(Region.SelfHosted, {
       base: this.baseUrl.value,
       api: this.apiUrl.value,
